@@ -1,6 +1,8 @@
 """Weather widget. Mock data only, no API calls."""
 
-from renderer.fonts import FONT_BODY, FONT_SECTION
+from renderer.canvas import BLACK
+from renderer.fonts import FONT_FEELS_LIKE, FONT_TEMP, FONT_WEATHER_CONDITION, FONT_WEATHER_LABEL
+from renderer.icons import sun_icon
 
 MOCK_WEATHER = {
     "condition": "Sunny",
@@ -8,13 +10,21 @@ MOCK_WEATHER = {
     "feels_like_c": 34,
 }
 
+ICON_SIZE = 46
 
-def render(canvas, rect, weather=MOCK_WEATHER):
-    canvas.text((rect.x, rect.y), "Weather", font=FONT_SECTION)
 
-    row_y = rect.y + 28
-    canvas.text((rect.x, row_y), weather["condition"], font=FONT_BODY)
-    row_y += 22
-    canvas.text((rect.x, row_y), f"{weather['temp_c']}°C", font=FONT_BODY)
-    row_y += 22
-    canvas.text((rect.x, row_y), f"Feels {weather['feels_like_c']}°C", font=FONT_BODY)
+def render(canvas, divider_y, rect, weather=MOCK_WEATHER):
+    canvas.line((rect.x, divider_y, rect.right, divider_y), fill=BLACK, width=1)
+
+    icon_y = rect.y + (rect.h - ICON_SIZE) / 2
+    sun_icon(canvas, rect.x, icon_y, ICON_SIZE)
+
+    text_x = rect.x + ICON_SIZE + 14
+    canvas.text((text_x, rect.y + rect.h * 0.34), "WEATHER", font=FONT_WEATHER_LABEL, anchor="lm", bold=True)
+    canvas.text((text_x, rect.y + rect.h * 0.70), weather["condition"], font=FONT_WEATHER_CONDITION, anchor="lm")
+
+    temp_x = rect.x + rect.w * 0.62
+    canvas.text((temp_x, rect.y + rect.h * 0.36), f"{weather['temp_c']}°C", font=FONT_TEMP, anchor="lm", bold=True)
+    canvas.text(
+        (temp_x, rect.y + rect.h * 0.76), f"Feels {weather['feels_like_c']}°C", font=FONT_FEELS_LIKE, anchor="lm"
+    )

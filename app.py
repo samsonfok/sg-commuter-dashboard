@@ -1,20 +1,25 @@
+from datetime import datetime
+
 from renderer.canvas import Canvas
-from renderer.layout import CANVAS_HEIGHT, CANVAS_WIDTH, build_layout
+from renderer.layout import BORDER_WIDTH, CANVAS_HEIGHT, CANVAS_WIDTH, build_layout
 from renderer.widgets import buses, clock, mrt, weather
+from renderer.widgets.buses import MOCK_STOPS
 
 OUTPUT_PATH = "dashboard.png"
 
 
-def render_dashboard() -> Canvas:
-    layout = build_layout()
+def render_dashboard(now=None) -> Canvas:
+    now = now or datetime.now()
+    layout = build_layout(MOCK_STOPS)
     canvas = Canvas(CANVAS_WIDTH, CANVAS_HEIGHT)
 
-    canvas.line(layout.divider)
+    canvas.rectangle((0, 0, CANVAS_WIDTH - 1, CANVAS_HEIGHT - 1), width=BORDER_WIDTH)
+    canvas.line(layout.divider, width=1)
 
-    buses.render(canvas, layout.bus_header, layout.bus_stops, layout.bus_columns)
-    clock.render(canvas, layout.clock)
-    mrt.render(canvas, layout.mrt)
-    weather.render(canvas, layout.weather)
+    buses.render(canvas, layout, now=now)
+    clock.render(canvas, layout.clock, layout.date, now=now)
+    mrt.render(canvas, layout.mrt_divider_y, layout.mrt_header, layout.mrt_rows)
+    weather.render(canvas, layout.weather_divider_y, layout.weather)
 
     return canvas
 
