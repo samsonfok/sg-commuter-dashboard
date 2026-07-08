@@ -29,3 +29,6 @@ logs/*
 .pytest_cache/
 .coverage
 htmlcov/
+
+# Generated dashboard preview (build artifact, not source)
+dashboard.png
