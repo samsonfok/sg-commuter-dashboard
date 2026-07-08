@@ -1,0 +1,11 @@
+[project]
+name = "sg-commuter-dashboard"
+version = "0.1.0"
+description = "A commuter dashboard for the Seeed Studio reTerminal E1001 monochrome ePaper display."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+dependencies = []
+
+[tool.uv]
+package = false

@@ -1,0 +1,23 @@
+# Sample configuration for SG Commuter Dashboard.
+# This is scaffolding only - values are placeholders until dashboard
+# features are implemented.
+
+display:
+  device: "reTerminal-E1001"
+  width: 800
+  height: 480
+  refresh_interval_seconds: 300
+
+logging:
+  level: "INFO"
+  file: "logs/app.log"
+
+cache:
+  directory: "cache/"
+  ttl_seconds: 300
+
+api:
+  # Placeholder for future data source credentials/endpoints.
+  # Do not commit real keys here - use a .env file instead.
+  base_url: ""
+  key: ""
