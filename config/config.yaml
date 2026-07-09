@@ -4,9 +4,15 @@ display:
   device: "reTerminal-E1001"
   width: 800
   height: 480
-  # How often app.py's continuous loop re-fetches bus data and re-renders
-  # dashboard.png.
-  refresh_interval_seconds: 30
+  # Each data source refreshes on its own schedule - a source not yet due
+  # is served from its cache with no network request. tick_seconds is how
+  # often the scheduler checks what's due (and detects the clock's minute
+  # changing); it is not a source's own refresh interval.
+  refresh:
+    bus_seconds: 30
+    weather_seconds: 300
+    mrt_seconds: 60
+    tick_seconds: 1
 
 logging:
   level: "INFO"
