@@ -55,14 +55,15 @@ BADGE_HEIGHT = 21
 BADGE_RADIUS = 6
 
 
-def render(canvas, layout, stops=MOCK_STOPS, now=None):
+def render(canvas, layout, stops=MOCK_STOPS, now=None, last_updated=None, using_cache=False):
     now = now or datetime.now()
+    last_updated = last_updated or now
 
     _render_title(canvas, layout.title)
     _render_table_header(canvas, layout.table_header, layout.bus_columns)
     for stop_layout in layout.bus_stops:
         _render_stop(canvas, stop_layout, layout.bus_columns)
-    _render_footer(canvas, layout.footer, now)
+    _render_footer(canvas, layout.footer, last_updated, using_cache)
 
 
 def _render_title(canvas, rect):
@@ -167,7 +168,7 @@ def _render_badge(canvas, x, cy, route):
     canvas.text(((box[0] + box[2]) / 2, cy), route, font=FONT_BADGE, fill=WHITE, anchor="mm", bold=True)
 
 
-def _render_footer(canvas, rect, now):
+def _render_footer(canvas, rect, last_updated, using_cache):
     canvas.rectangle((rect.x, rect.y, rect.right, rect.bottom), fill=BLACK)
 
     icon_size = rect.h * 0.5
@@ -176,5 +177,7 @@ def _render_footer(canvas, rect, now):
     info_icon(canvas, icon_x, icon_y, icon_size)
 
     text_x = icon_x + icon_size + 10
-    text = f"Information is provided by LTA DataMall   |   Data as at {now.strftime('%H:%M')}"
+    text = f"Information is provided by LTA DataMall   |   Data as at {last_updated.strftime('%H:%M')}"
+    if using_cache:
+        text += "   |   Using cached data"
     canvas.text((text_x, rect.y + rect.h / 2), text, font=FONT_FOOTER, fill=WHITE, anchor="lm")

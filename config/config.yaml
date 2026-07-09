@@ -1,12 +1,12 @@
-# Sample configuration for SG Commuter Dashboard.
-# This is scaffolding only - values are placeholders until dashboard
-# features are implemented.
+# Runtime configuration for SG Commuter Dashboard.
 
 display:
   device: "reTerminal-E1001"
   width: 800
   height: 480
-  refresh_interval_seconds: 300
+  # How often app.py's continuous loop re-fetches bus data and re-renders
+  # dashboard.png.
+  refresh_interval_seconds: 30
 
 logging:
   level: "INFO"
