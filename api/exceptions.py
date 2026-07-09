@@ -1,5 +1,6 @@
-"""Exception types for the LTA DataMall client, kept distinct so callers
-(and logs) can tell a slow network apart from a broken/misconfigured API.
+"""Exception types for the LTA DataMall and NEA clients, kept distinct so
+callers (and logs) can tell a slow network apart from a broken/
+misconfigured API.
 """
 
 
@@ -14,3 +15,17 @@ class BusApiTimeoutError(BusApiError):
 class BusApiUnavailableError(BusApiError):
     """The API could not be reached, rejected the request, or returned an
     unusable response (bad status code, malformed JSON, missing key)."""
+
+
+class WeatherApiError(Exception):
+    """Base class for all NEA weather API failures."""
+
+
+class WeatherApiTimeoutError(WeatherApiError):
+    """The request did not complete within the configured timeout."""
+
+
+class WeatherApiUnavailableError(WeatherApiError):
+    """The API could not be reached, rejected the request, or returned an
+    unusable response (bad status code, malformed JSON, missing station/
+    area in the data)."""

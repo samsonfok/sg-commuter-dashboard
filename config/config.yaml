@@ -24,6 +24,16 @@ api:
     # for local development, and prefer the environment variable elsewhere.
     account_key: ""
     timeout_seconds: 5
+  nea:
+    # NEA's data.gov.sg v2 endpoints are public - no API key required.
+    base_url: "https://api-open.data.gov.sg/v2/real-time/api"
+    # S109 (Ang Mo Kio Avenue 5) is the closest currently-reporting
+    # air-temperature/humidity station to the bus stops above.
+    station_id: "S109"
+    # One of the 2-hour forecast's ~47 named areas; Punggol matches one
+    # of the bus stops' actual locations.
+    forecast_area: "Punggol"
+    timeout_seconds: 5
 
 # Static stop/route metadata paired with live arrival times from LTA
 # DataMall. The arrival API only reports *when* a bus is coming, not
