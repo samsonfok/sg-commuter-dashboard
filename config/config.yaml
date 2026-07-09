@@ -19,8 +19,9 @@ cache:
 api:
   lta:
     base_url: "https://datamall2.mytransport.sg/ltaodataservice"
-    # Do not commit a real key here - override via the LTA_ACCOUNT_KEY
-    # environment variable, or a local .env, on the actual device.
+    # The LTA_ACCOUNT_KEY environment variable takes precedence over this
+    # value if set. Do not commit a real key here - only use this field
+    # for local development, and prefer the environment variable elsewhere.
     account_key: ""
     timeout_seconds: 5
 

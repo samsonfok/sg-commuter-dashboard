@@ -27,6 +27,21 @@ uv sync
 uv run app.py
 ```
 
+## Configuration & Secrets
+
+Live bus arrival data requires an [LTA DataMall](https://datamall.lta.gov.sg/) account key. It is resolved in this order:
+
+1. **`LTA_ACCOUNT_KEY` environment variable** (preferred — never commit a real key to the repo).
+2. **`account_key` in `config/config.yaml`** (fallback, intended for local development only).
+3. If neither is set, the dashboard still runs: bus stops render with their configured routes/destinations and `-` in place of arrival times.
+
+```bash
+export LTA_ACCOUNT_KEY="your-real-key-here"
+uv run app.py
+```
+
+Which source was used (environment or config file) is logged to `logs/app.log` on every run — the key value itself is never logged.
+
 ## Project Structure
 
 ```

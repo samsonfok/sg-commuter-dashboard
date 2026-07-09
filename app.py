@@ -1,4 +1,3 @@
-import logging
 from datetime import datetime
 
 from api.bus_provider import get_bus_stops
@@ -31,7 +30,6 @@ def main() -> None:
     print("SG Commuter Dashboard starting...")
 
     config = load_config()
-    logging.basicConfig(filename=config["logging"]["file"], level=config["logging"]["level"])
 
     canvas = render_dashboard(config)
     canvas.save(OUTPUT_PATH)
