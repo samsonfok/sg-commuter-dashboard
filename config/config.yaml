@@ -17,7 +17,44 @@ cache:
   ttl_seconds: 300
 
 api:
-  # Placeholder for future data source credentials/endpoints.
-  # Do not commit real keys here - use a .env file instead.
-  base_url: ""
-  key: ""
+  lta:
+    base_url: "https://datamall2.mytransport.sg/ltaodataservice"
+    # Do not commit a real key here - override via the LTA_ACCOUNT_KEY
+    # environment variable, or a local .env, on the actual device.
+    account_key: ""
+    timeout_seconds: 5
+
+# Static stop/route metadata paired with live arrival times from LTA
+# DataMall. The arrival API only reports *when* a bus is coming, not
+# stop names or destinations, so that display metadata lives here.
+bus_stops:
+  - code: "68031"
+    name: "Jalan Kayu Shophouse"
+    services:
+      - route: "85"
+        destination: "Yishun"
+      - route: "86"
+        destination: "Sengkang"
+      - route: "103"
+        destination: "Serangoon"
+  - code: "68039"
+    name: "After Abundant Grace Church"
+    services:
+      - route: "85"
+        destination: "Punggol"
+      - route: "86"
+        destination: "Ang Mo Kio"
+      - route: "103"
+        destination: "Yishun"
+  - code: "67741"
+    name: "Thanggam Stn Exit B"
+    services:
+      - route: "671"
+        destination: "Fernvale"
+        peak_only: true
+  - code: "67499"
+    name: "Fernvale Primary School"
+    services:
+      - route: "679"
+        destination: "Thanggam"
+        peak_only: true
