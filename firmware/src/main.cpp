@@ -52,6 +52,16 @@ bool syncClock() {
   return true;
 }
 
+// 2px outer border and panel divider: two concentric 1px rects, matching
+// Python's BORDER_WIDTH=2 (TFT_eSPI's drawRect has no stroke-width
+// parameter). Drawn outside the widgets, so both the boot render and the
+// partial bus refresh need it.
+void drawFrame() {
+  epaper.drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT, TFT_BLACK);
+  epaper.drawRect(1, 1, CANVAS_WIDTH - 2, CANVAS_HEIGHT - 2, TFT_BLACK);
+  epaper.drawLine(DIVIDER_X, 0, DIVIDER_X, CANVAS_HEIGHT, TFT_BLACK);
+}
+
 }  // namespace
 
 void setup() {
@@ -68,12 +78,7 @@ void setup() {
 
   epaper.begin();
   epaper.fillScreen(TFT_WHITE);
-
-  // 2px outer border: two concentric 1px rects, matching Python's
-  // BORDER_WIDTH=2 (TFT_eSPI's drawRect has no stroke-width parameter).
-  epaper.drawRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT, TFT_BLACK);
-  epaper.drawRect(1, 1, CANVAS_WIDTH - 2, CANVAS_HEIGHT - 2, TFT_BLACK);
-  epaper.drawLine(layout.divider.x1, layout.divider.y1, layout.divider.x2, layout.divider.y2, TFT_BLACK);
+  drawFrame();
 
   renderBuses(epaper, layout);
   renderClock(epaper, layout.clock, layout.date);
@@ -83,5 +88,33 @@ void setup() {
   epaper.update();
 }
 
+// Refetches bus arrivals every BUS_REFRESH_INTERVAL_MS and redraws only
+// the left panel via ePaper partial refresh - the right panel's pixels
+// stay untouched in the frame buffer and outside the update window
+// (which spans x 0..DIVIDER_X-1, already 8px-aligned). On a failed fetch
+// the last rendered data simply stays on screen until the next attempt.
 void loop() {
+  static uint32_t lastRefreshMs = millis();
+  delay(250);
+  if (millis() - lastRefreshMs < BUS_REFRESH_INTERVAL_MS) {
+    return;
+  }
+  lastRefreshMs = millis();
+
+  const BusStop *stops = nullptr;
+  uint8_t stopCount = 0;
+  if (!fetchLiveBusStops(stops, stopCount)) {
+    Serial.println("[bus] refresh fetch failed, keeping last data");
+    return;
+  }
+
+  // Stop row counts can change between fetches (e.g. a peak-only route
+  // collapsing to its "no service" block), so the layout is rebuilt.
+  Layout layout = buildLayout(stops, stopCount);
+
+  epaper.fillRect(0, 0, DIVIDER_X, CANVAS_HEIGHT, TFT_WHITE);
+  drawFrame();
+  renderBuses(epaper, layout);
+  epaper.updataPartial(0, 0, DIVIDER_X, CANVAS_HEIGHT);
+  Serial.println("[bus] partial refresh rendered");
 }
