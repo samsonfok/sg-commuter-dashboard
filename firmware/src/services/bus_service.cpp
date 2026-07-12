@@ -86,7 +86,7 @@ JsonObjectConst findByRoute(JsonArrayConst rawServices, const char *route) {
 }
 
 bool buildStop(const StopConfig &cfg, uint8_t stopIndex) {
-  String url = String(LTA_BASE_URL) + "/BusArrivalv2?BusStopCode=" + cfg.code;
+  String url = String(LTA_BASE_URL) + "/v3/BusArrival?BusStopCode=" + cfg.code;
   const HttpHeader headers[] = {
       {"AccountKey", LTA_ACCOUNT_KEY},
       {"accept", "application/json"},

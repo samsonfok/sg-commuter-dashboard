@@ -1,4 +1,4 @@
-"""Low-level HTTP client for the LTA DataMall Bus Arrival (v2) endpoint.
+"""Low-level HTTP client for the LTA DataMall Bus Arrival (v3) endpoint.
 
 One request per bus stop code returns arrival estimates for every service
 at that stop, so callers should not loop per-route.
@@ -8,7 +8,7 @@ import requests
 
 from api.exceptions import BusApiTimeoutError, BusApiUnavailableError
 
-ENDPOINT = "/BusArrivalv2"
+ENDPOINT = "/v3/BusArrival"
 
 
 def fetch_bus_arrivals(stop_code: str, account_key: str, base_url: str, timeout_seconds: float) -> list[dict]:
