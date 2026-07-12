@@ -6,3 +6,6 @@
 # Editor/OS
 .vscode/
 .DS_Store
+
+# Local credentials (copy include/secrets.h.example to create)
+include/secrets.h
