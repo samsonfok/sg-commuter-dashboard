@@ -26,7 +26,7 @@ MOCK_STOPS = [
         "services": [
             {"route": "85", "destination": "Yishun", "eta1": "3", "eta2": "12"},
             {"route": "86", "destination": "Sengkang", "eta1": "Arr", "eta2": "9"},
-            {"route": "103", "destination": "Serangoon", "eta1": "6", "eta2": "18"},
+            {"route": "103", "destination": "Yishun", "eta1": "6", "eta2": "18"},
         ],
     },
     {
@@ -35,18 +35,18 @@ MOCK_STOPS = [
         "services": [
             {"route": "85", "destination": "Punggol", "eta1": "5", "eta2": "16"},
             {"route": "86", "destination": "Ang Mo Kio", "eta1": "8", "eta2": "20"},
-            {"route": "103", "destination": "Yishun", "eta1": "4", "eta2": "15"},
+            {"route": "103", "destination": "Serangoon", "eta1": "4", "eta2": "15"},
         ],
     },
     {
         "name": "Thanggam Stn Exit B",
         "code": "67741",
-        "no_service": {"route": "671", "note": "(AM Peak Only)"},
+        "no_service": {"route": "679", "note": "(AM Peak Only)"},
     },
     {
         "name": "Fernvale Primary School",
         "code": "67499",
-        "no_service": {"route": "679", "note": "(AM Peak Only)"},
+        "no_service": {"route": "671", "note": "(AM Peak Only)"},
     },
 ]
 

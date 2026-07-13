@@ -8,7 +8,7 @@ constexpr int kMarkSize = 16;
 }
 
 void renderMrt(EPaper &gfx, int dividerY, const Rect &headerRect, const std::vector<Rect> &rowRects,
-               const MrtLine *lines, uint8_t lineCount) {
+               const MrtLine *lines, uint8_t lineCount, bool mockData) {
   gfx.drawLine(headerRect.x, dividerY, headerRect.right(), dividerY, TFT_BLACK);
 
   int iconSize = (int)(headerRect.h * 0.8f);
@@ -19,6 +19,14 @@ void renderMrt(EPaper &gfx, int dividerY, const Rect &headerRect, const std::vec
   gfx.setTextColor(TFT_BLACK);
   gfx.setTextDatum(ML_DATUM);
   gfx.drawString("MRT / LRT", iconRect.right() + 10, headerRect.y + headerRect.h / 2);
+
+  if (mockData) {
+    // Right-aligned like the per-row statuses below it, so nobody reads
+    // the placeholder "Service Normal" rows as live line status.
+    gfx.setFreeFont(FONT_SERVICE_STATUS);
+    gfx.setTextDatum(MR_DATUM);
+    gfx.drawString("Mock Data", headerRect.right(), headerRect.y + headerRect.h / 2);
+  }
 
   uint8_t count = lineCount < rowRects.size() ? lineCount : (uint8_t)rowRects.size();
   for (uint8_t i = 0; i < count; i++) {

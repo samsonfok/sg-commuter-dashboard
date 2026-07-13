@@ -28,16 +28,19 @@ struct MrtLine {
   bool operational;
 };
 
+// Temperatures are strings, not ints, so the "-" no-data convention used
+// elsewhere on the dashboard is representable (weather_provider.py's
+// NO_DATA_WEATHER does the same).
 struct Weather {
   const char *condition;
-  int tempC;
-  int feelsLikeC;
+  const char *tempC;
+  const char *feelsLikeC;
 };
 
 // Demo content ported from each Python widget's own MOCK_* fallback data
 // (renderer/widgets/buses.py, mrt.py, weather.py) - the same values the
-// approved mockup (assets/ui-spec-v1.png) was rendered from. Firmware has
-// no network stack yet (a later sprint), so this is static, not fetched.
+// approved mockup (assets/ui-spec-v1.png) was rendered from. Used as the
+// fallback whenever a source has no live data (yet).
 extern const BusStop MOCK_STOPS[];
 extern const uint8_t MOCK_STOPS_COUNT;
 

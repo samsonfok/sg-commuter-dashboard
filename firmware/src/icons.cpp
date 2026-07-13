@@ -29,24 +29,30 @@ void fillThickLine(EPaper &gfx, float x1, float y1, float x2, float y2, float wi
 void vehicleBadge(EPaper &gfx, const Rect &rect, int radius) {
   gfx.fillRoundRect(rect.x, rect.y, rect.w, rect.h, radius, TFT_BLACK);
 
-  float padX = rect.w * 0.22f;
-  float padTop = rect.h * 0.22f;
-  float padBottom = rect.h * 0.30f;
-  float bx0 = rect.x + padX;
-  float by0 = rect.y + padTop;
-  float bx1 = rect.right() - padX;
-  float by1 = rect.bottom() - padBottom;
-  gfx.fillRoundRect((int)bx0, (int)by0, (int)(bx1 - bx0), (int)(by1 - by0), (int)(rect.w * 0.12f), TFT_WHITE);
+  // The body is resolved to one integer rect up front and the divider and
+  // wheels are derived from *it*, not re-truncated from floats: truncating
+  // each feature independently let the body bottom and the wheel centers
+  // land 2px apart at small sizes (the 27px MRT header icon), leaving the
+  // wheels entirely outside the white body - i.e. invisible.
+  int bx = rect.x + lroundf(rect.w * 0.22f);
+  int by = rect.y + lroundf(rect.h * 0.22f);
+  int bw = (rect.right() - lroundf(rect.w * 0.22f)) - bx;
+  int bh = (rect.bottom() - lroundf(rect.h * 0.30f)) - by;
+  gfx.fillRoundRect(bx, by, bw, bh, lroundf(rect.w * 0.12f), TFT_WHITE);
 
-  float divX = bx0 + (bx1 - bx0) * 0.32f;
-  fillThickLine(gfx, divX, by0 + 2, divX, by1 - 2, 2, TFT_BLACK);
+  // Always vertical, so a plain 2px fillRect beats the triangle-quad
+  // thick line (whose truncated vertices wobbled between 2 and 3px).
+  int divX = bx + lroundf(bw * 0.32f);
+  gfx.fillRect(divX - 1, by + 2, 2, bh - 4, TFT_BLACK);
 
-  float wheelR = rect.w * 0.09f;
-  float wheelY = by1;
+  // Wheels sit centered on the body's bottom edge; the visible notch is
+  // wheelR rows tall, so keep a 2px floor for small icons.
+  int wheelR = imax(2, lroundf(rect.w * 0.09f));
+  int wheelY = by + bh;
   float fracs[2] = {0.28f, 0.72f};
   for (float frac : fracs) {
-    float wx = bx0 + (bx1 - bx0) * frac;
-    gfx.fillCircle((int)wx, (int)wheelY, (int)wheelR, TFT_BLACK);
+    int wx = bx + lroundf(bw * frac);
+    gfx.fillCircle(wx, wheelY, wheelR, TFT_BLACK);
   }
 }
 
