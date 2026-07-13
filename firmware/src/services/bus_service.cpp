@@ -21,10 +21,17 @@ constexpr const char *kNoArrival = "-";
 
 // Storage the returned BusStop pointers refer into; the renderer's data
 // model is non-owning const char*, so the live strings must outlive the
-// render pass. Overwritten on each fetch.
-BusStop gStops[kMaxStops];
-BusService gServices[kMaxStops][kMaxServicesPerStop];
-char gEtas[kMaxStops][kMaxServicesPerStop][2][kEtaBufLen];
+// render pass. Double-buffered: each fetch builds into the inactive bank
+// and only flips it active once every stop succeeded, so a failed
+// refetch can never clobber data the caller is still rendering (the
+// scheduler keeps re-rendering the last good fetch between refreshes).
+struct StopBank {
+  BusStop stops[kMaxStops];
+  BusService services[kMaxStops][kMaxServicesPerStop];
+  char etas[kMaxStops][kMaxServicesPerStop][2][kEtaBufLen];
+};
+StopBank gBanks[2];
+uint8_t gActiveBank = 0;
 
 // Days since 1970-01-01 for a civil date (Howard Hinnant's algorithm).
 // Used instead of mktime so ETA math never depends on the device's TZ
@@ -85,7 +92,7 @@ JsonObjectConst findByRoute(JsonArrayConst rawServices, const char *route) {
   return JsonObjectConst();
 }
 
-bool buildStop(const StopConfig &cfg, uint8_t stopIndex) {
+bool buildStop(StopBank &bank, const StopConfig &cfg, uint8_t stopIndex) {
   String url = String(LTA_BASE_URL) + "/v3/BusArrival?BusStopCode=" + cfg.code;
   const HttpHeader headers[] = {
       {"AccountKey", LTA_ACCOUNT_KEY},
@@ -117,15 +124,15 @@ bool buildStop(const StopConfig &cfg, uint8_t stopIndex) {
     return false;
   }
 
-  BusStop &stop = gStops[stopIndex];
-  stop = {cfg.name, cfg.code, false, {}, gServices[stopIndex], 0};
+  BusStop &stop = bank.stops[stopIndex];
+  stop = {cfg.name, cfg.code, false, {}, bank.services[stopIndex], 0};
 
   for (uint8_t i = 0; i < cfg.serviceCount; i++) {
     const ServiceConfig &svcCfg = cfg.services[i];
     JsonObjectConst raw = findByRoute(rawServices, svcCfg.route);
 
-    char *eta1Buf = gEtas[stopIndex][i][0];
-    char *eta2Buf = gEtas[stopIndex][i][1];
+    char *eta1Buf = bank.etas[stopIndex][i][0];
+    char *eta2Buf = bank.etas[stopIndex][i][1];
     bool hasEta1 = !raw.isNull() && etaFrom(raw, "NextBus", eta1Buf);
     bool hasEta2 = !raw.isNull() && etaFrom(raw, "NextBus2", eta2Buf);
 
@@ -140,7 +147,7 @@ bool buildStop(const StopConfig &cfg, uint8_t stopIndex) {
       return true;
     }
 
-    gServices[stopIndex][i] = {
+    bank.services[stopIndex][i] = {
         svcCfg.route,
         svcCfg.destination,
         hasEta1 ? eta1Buf : kNoArrival,
@@ -166,16 +173,18 @@ bool fetchLiveBusStops(const BusStop *&stops, uint8_t &stopCount) {
     return false;
   }
 
+  StopBank &bank = gBanks[1 - gActiveBank];
   for (uint8_t i = 0; i < STOP_CONFIGS_COUNT; i++) {
     if (STOP_CONFIGS[i].serviceCount > kMaxServicesPerStop) {
       return false;
     }
-    if (!buildStop(STOP_CONFIGS[i], i)) {
+    if (!buildStop(bank, STOP_CONFIGS[i], i)) {
       return false;
     }
   }
 
-  stops = gStops;
+  gActiveBank = 1 - gActiveBank;
+  stops = bank.stops;
   stopCount = STOP_CONFIGS_COUNT;
   return true;
 }

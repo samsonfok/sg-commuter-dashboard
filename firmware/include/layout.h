@@ -28,7 +28,10 @@ constexpr int FOOTER_HEIGHT = 34;
 
 // --- Left panel: table columns, relative to TABLE_LEFT ---
 constexpr int COL_ROUTE_X = 12;
-constexpr int COL_DEST_X = 70;
+// Deviates from renderer/layout.py's 70: the firmware header font
+// (FreeSansBold9pt) renders "ROUTE" 64px wide from x=12, which overlapped
+// a DESTINATION column starting at 70. 84 = 12 + 64 + 8px gap.
+constexpr int COL_DEST_X = 84;
 constexpr int COL_ARR_BOUNDARY = 344;
 constexpr int COL_NEXT_BOUNDARY = 422;
 

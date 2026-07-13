@@ -12,11 +12,6 @@ constexpr int kBadgeWidth = 46;
 constexpr int kBadgeHeight = 21;
 constexpr int kBadgeRadius = 6;
 
-// Firmware has no live "last updated" timestamp yet - see the same
-// deviation noted in widgets/clock.cpp. Kept in sync with the clock's
-// placeholder for visual consistency.
-constexpr const char *kPlaceholderUpdated = "23:29";
-
 void renderBadge(EPaper &gfx, int x, int cy, const char *route) {
   int y0 = cy - kBadgeHeight / 2;
   gfx.fillRoundRect(x, y0, kBadgeWidth, kBadgeHeight, kBadgeRadius, TFT_BLACK);
@@ -128,8 +123,10 @@ void renderStop(EPaper &gfx, const BusStopLayout &stopLayout, const BusColumns &
   gfx.drawRect(boxRect.x, boxRect.y, boxRect.w, boxRect.h, TFT_BLACK);
   int arrX = boxRect.x + columns.arrBoundary;
   int nextX = boxRect.x + columns.nextBoundary;
-  gfx.drawLine(arrX, boxRect.y, arrX, boxRect.bottom(), TFT_BLACK);
-  gfx.drawLine(nextX, boxRect.y, nextX, boxRect.bottom(), TFT_BLACK);
+  // bottom() - 1: drawLine endpoints are inclusive while drawRect spans
+  // y..y+h-1, so drawing to bottom() would leave a 1px tick below the box.
+  gfx.drawLine(arrX, boxRect.y, arrX, boxRect.bottom() - 1, TFT_BLACK);
+  gfx.drawLine(nextX, boxRect.y, nextX, boxRect.bottom() - 1, TFT_BLACK);
 
   if (stop.noService) {
     renderNoServiceRow(gfx, boxRect, columns, stop.noServiceInfo);
@@ -143,7 +140,7 @@ void renderStop(EPaper &gfx, const BusStopLayout &stopLayout, const BusColumns &
   }
 }
 
-void renderFooter(EPaper &gfx, const Rect &rect) {
+void renderFooter(EPaper &gfx, const Rect &rect, const char *lastUpdated, bool usingCache) {
   gfx.fillRect(rect.x, rect.y, rect.w, rect.h, TFT_BLACK);
 
   int iconSize = (int)(rect.h * 0.5f);
@@ -152,8 +149,9 @@ void renderFooter(EPaper &gfx, const Rect &rect) {
   infoIcon(gfx, iconX, iconY, iconSize);
 
   int textX = iconX + iconSize + 10;
-  char buf[96];
-  snprintf(buf, sizeof(buf), "Information is provided by LTA DataMall   |   Data as at %s", kPlaceholderUpdated);
+  char buf[128];
+  snprintf(buf, sizeof(buf), "Information is provided by LTA DataMall   |   Data as at %s%s", lastUpdated,
+           usingCache ? "   |   Using cached data" : "");
   gfx.setFreeFont(FONT_FOOTER);
   gfx.setTextColor(TFT_WHITE);
   gfx.setTextDatum(ML_DATUM);
@@ -162,11 +160,11 @@ void renderFooter(EPaper &gfx, const Rect &rect) {
 
 }  // namespace
 
-void renderBuses(EPaper &gfx, const Layout &layout) {
+void renderBuses(EPaper &gfx, const Layout &layout, const char *lastUpdated, bool usingCache) {
   renderTitle(gfx, layout.title);
   renderTableHeader(gfx, layout.tableHeader, layout.busColumns);
   for (const auto &stopLayout : layout.busStops) {
     renderStop(gfx, stopLayout, layout.busColumns);
   }
-  renderFooter(gfx, layout.footer);
+  renderFooter(gfx, layout.footer, lastUpdated, usingCache);
 }

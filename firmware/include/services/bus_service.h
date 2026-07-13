@@ -10,10 +10,12 @@
 #include "dashboard_data.h"
 
 // Fetches live arrivals for every stop in STOP_CONFIGS. On success returns
-// true and points stops/stopCount at storage owned by this module (valid
-// until the next call). Returns false if any stop's fetch or parse fails -
-// the caller is expected to fall back to MOCK_STOPS so the panel is never
-// a mix of live and mock rows.
+// true and points stops/stopCount at storage owned by this module (double-
+// buffered: valid until the *next successful* call - a failed call never
+// disturbs previously returned data). Returns false if any stop's fetch or
+// parse fails - the caller is expected to keep rendering its previous data
+// (or MOCK_STOPS before any success) so the panel is never a mix of live
+// and mock rows.
 //
 // Requires WiFi to be connected and the system clock to be NTP-synced
 // (ETAs are computed as EstimatedArrival minus now).

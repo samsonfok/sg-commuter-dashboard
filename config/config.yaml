@@ -45,6 +45,9 @@ api:
 # DataMall. The arrival API only reports *when* a bus is coming, not
 # stop names or destinations, so that display metadata lives here.
 bus_stops:
+  # 103 directions verified against live BusArrival DestinationCodes
+  # (2026-07-13): 68031 serves 103 toward Yishun Int (59009), 68039 toward
+  # Serangoon Int (66009) - consistent with 85/86 directions at each stop.
   - code: "68031"
     name: "Jalan Kayu Shophouse"
     services:
@@ -53,7 +56,7 @@ bus_stops:
       - route: "86"
         destination: "Sengkang"
       - route: "103"
-        destination: "Serangoon"
+        destination: "Yishun"
   - code: "68039"
     name: "After Abundant Grace Church"
     services:
@@ -62,16 +65,19 @@ bus_stops:
       - route: "86"
         destination: "Ang Mo Kio"
       - route: "103"
-        destination: "Yishun"
+        destination: "Serangoon"
+  # 671 and 679 are AM-peak City Direct services toward the CBD; per LTA
+  # BusRoutes, 679 calls at Thanggam Stn Exit B and 671 at Fernvale
+  # Primary School (not the other way around).
   - code: "67741"
     name: "Thanggam Stn Exit B"
     services:
-      - route: "671"
-        destination: "Fernvale"
+      - route: "679"
+        destination: "Suntec"
         peak_only: true
   - code: "67499"
     name: "Fernvale Primary School"
     services:
-      - route: "679"
-        destination: "Thanggam"
+      - route: "671"
+        destination: "Promenade"
         peak_only: true
