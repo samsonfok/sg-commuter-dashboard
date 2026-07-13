@@ -81,10 +81,18 @@ bool connectWifi() {
 // ETAs are computed as EstimatedArrival minus now, so the system clock
 // must be set before fetching. Kept in UTC - the arrival timestamps carry
 // their own +08:00 offset. configTime starts the SNTP service, which
-// keeps retrying/re-syncing in the background even if this initial wait
-// times out, so a slow first sync self-heals on a later cycle.
-bool syncClock() {
+// keeps retrying/re-syncing in the background, so it must run at boot
+// even when WiFi is down: a device that boots offline then syncs the
+// moment the network appears, without a reboot.
+void startSntp() {
   configTime(0, 0, NTP_SERVER);
+  Serial.println("[net] SNTP started");
+}
+
+// Blocks until the first SNTP sync lands (or times out). Only worth
+// calling when WiFi is connected - without a network the wait would
+// always burn the full timeout.
+bool waitForClockSync() {
   uint32_t start = millis();
   while (time(nullptr) < 1000000000) {  // pre-2001 epoch = not yet synced
     if (millis() - start > NTP_SYNC_TIMEOUT_MS) {
@@ -189,8 +197,9 @@ void setup() {
   Serial.begin(115200);
 
   bool wifiOk = connectWifi();
+  startSntp();
   if (wifiOk) {
-    syncClock();
+    waitForClockSync();
   }
 
   fetchDueSources(millis());
