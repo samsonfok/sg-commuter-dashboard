@@ -26,36 +26,6 @@ void fillThickLine(EPaper &gfx, float x1, float y1, float x2, float y2, float wi
 
 }  // namespace
 
-void vehicleBadge(EPaper &gfx, const Rect &rect, int radius) {
-  gfx.fillRoundRect(rect.x, rect.y, rect.w, rect.h, radius, TFT_BLACK);
-
-  // The body is resolved to one integer rect up front and the divider and
-  // wheels are derived from *it*, not re-truncated from floats: truncating
-  // each feature independently let the body bottom and the wheel centers
-  // land 2px apart at small sizes (the 27px MRT header icon), leaving the
-  // wheels entirely outside the white body - i.e. invisible.
-  int bx = rect.x + lroundf(rect.w * 0.22f);
-  int by = rect.y + lroundf(rect.h * 0.22f);
-  int bw = (rect.right() - lroundf(rect.w * 0.22f)) - bx;
-  int bh = (rect.bottom() - lroundf(rect.h * 0.30f)) - by;
-  gfx.fillRoundRect(bx, by, bw, bh, lroundf(rect.w * 0.12f), TFT_WHITE);
-
-  // Always vertical, so a plain 2px fillRect beats the triangle-quad
-  // thick line (whose truncated vertices wobbled between 2 and 3px).
-  int divX = bx + lroundf(bw * 0.32f);
-  gfx.fillRect(divX - 1, by + 2, 2, bh - 4, TFT_BLACK);
-
-  // Wheels sit centered on the body's bottom edge; the visible notch is
-  // wheelR rows tall, so keep a 2px floor for small icons.
-  int wheelR = imax(2, lroundf(rect.w * 0.09f));
-  int wheelY = by + bh;
-  float fracs[2] = {0.28f, 0.72f};
-  for (float frac : fracs) {
-    int wx = bx + lroundf(bw * frac);
-    gfx.fillCircle(wx, wheelY, wheelR, TFT_BLACK);
-  }
-}
-
 void pinIcon(EPaper &gfx, int x, int y, int w, int h) {
   int circleD = w;
   int cx = x + w / 2;

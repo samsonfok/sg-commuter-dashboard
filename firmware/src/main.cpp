@@ -9,6 +9,7 @@
 #include "dashboard_data.h"
 #include "layout.h"
 #include "services/bus_service.h"
+#include "services/mrt_service.h"
 #include "services/weather_service.h"
 #include "widgets/buses.h"
 #include "widgets/clock.h"
@@ -55,10 +56,29 @@ time_t gBusLastUpdated = 0;   // UTC epoch of last successful bus fetch
 
 Weather gWeather = MOCK_WEATHER;
 bool gWeatherUsingCache = false;
+time_t gWeatherLastUpdated = 0;  // UTC epoch of last successful weather fetch
 
-// MRT/LRT line status is still mock upstream too (api/mrt_provider.py has
-// no live API integration yet), so its schedule slot just re-serves
-// MOCK_LINES; the cadence is already in place for when it goes live.
+const MrtLine *gMrtLines = nullptr;
+uint8_t gMrtLineCount = 0;
+MrtDataStatus gMrtDataStatus = MrtDataStatus::Mock;
+time_t gMrtLastUpdated = 0;  // UTC epoch of last successful MRT fetch
+
+// gBusLastUpdated/gWeatherLastUpdated/gMrtLastUpdated are tracked
+// independently per source (not just one dashboard-wide timestamp) so a
+// future diagnostics view can tell which specific source has gone stale,
+// rather than only knowing "something" is out of date. Not rendered
+// anywhere yet.
+
+const char *mrtStatusName(MrtDataStatus status) {
+  switch (status) {
+    case MrtDataStatus::Live:
+      return "live";
+    case MrtDataStatus::Cached:
+      return "cached";
+    default:
+      return "mock";
+  }
+}
 
 bool connectWifi() {
   if (WIFI_SSID[0] == '\0') {
@@ -150,13 +170,12 @@ void fetchDueSources(uint32_t nowMs) {
 
   if (weatherSchedule.due(nowMs)) {
     weatherSchedule.markFetched(nowMs);
-    time_t unusedLastUpdated;
-    gWeather = getWeather(gWeatherUsingCache, unusedLastUpdated);
+    gWeather = getWeather(gWeatherUsingCache, gWeatherLastUpdated);
   }
 
   if (mrtSchedule.due(nowMs)) {
     mrtSchedule.markFetched(nowMs);
-    // Mock data - nothing to fetch yet (see note on MOCK_LINES above).
+    gMrtDataStatus = getMrtLines(gMrtLines, gMrtLineCount, gMrtLastUpdated);
   }
 }
 
@@ -177,8 +196,9 @@ void renderDashboard() {
     strftime(updatedBuf, sizeof(updatedBuf), "%H:%M", &nowSgt);
   }
 
-  Serial.printf("[display] render: clock %02d:%02d SGT, bus data as at %s%s, weather %sC %s\n", nowSgt.tm_hour,
-                nowSgt.tm_min, updatedBuf, gBusUsingCache ? " (cached)" : "", gWeather.tempC, gWeather.condition);
+  Serial.printf("[display] render: clock %02d:%02d SGT, bus data as at %s%s, weather %sC %s, mrt %s\n", nowSgt.tm_hour,
+                nowSgt.tm_min, updatedBuf, gBusUsingCache ? " (cached)" : "", gWeather.tempC, gWeather.condition,
+                mrtStatusName(gMrtDataStatus));
 
   Layout layout = buildLayout(gBusStops, gBusStopCount);
 
@@ -186,8 +206,8 @@ void renderDashboard() {
   drawFrame();
   renderBuses(epaper, layout, updatedBuf, gBusUsingCache);
   renderClock(epaper, layout.clock, layout.date, nowSgt);
-  renderMrt(epaper, layout.mrtDividerY, layout.mrtHeader, layout.mrtRows, MOCK_LINES, MOCK_LINES_COUNT,
-            /*mockData=*/true);
+  renderMrt(epaper, layout.mrtDividerY, layout.mrtHeader, layout.mrtAdvisory, layout.mrtRows, gMrtLines,
+            gMrtLineCount, gMrtDataStatus, getMrtHasAdvisory());
   renderWeather(epaper, layout.weatherDividerY, layout.weather, gWeather, gWeatherUsingCache);
 }
 

@@ -19,15 +19,9 @@ const BusService kAbundantGraceServices[] = {
 const BusStop MOCK_STOPS[] = {
     {"Jalan Kayu Shophouse", "68031", false, {}, kJalanKayuServices, 3},
     {"After Abundant Grace Church", "68039", false, {}, kAbundantGraceServices, 3},
-    {"Thanggam Stn Exit B", "67741", true, {"679", "(AM Peak Only)"}, nullptr, 0},
-    {"Fernvale Primary School", "67499", true, {"671", "(AM Peak Only)"}, nullptr, 0},
+    {"Thanggam Stn Exit B", "67741", true, {"679", nullptr, "Peak Hours Only"}, nullptr, 0},
+    {"Fernvale Primary School", "67499", true, {"671", nullptr, "Peak Hours Only"}, nullptr, 0},
 };
 const uint8_t MOCK_STOPS_COUNT = 4;
-
-const MrtLine MOCK_LINES[] = {
-    {"SK-LRT", true}, {"PG-LRT", true}, {"NEL", true}, {"NSL", true},
-    {"CCL", true},    {"TEL", true},    {"DTL", true}, {"EWL", true},
-};
-const uint8_t MOCK_LINES_COUNT = 8;
 
 const Weather MOCK_WEATHER = {"Sunny", "30", "34"};

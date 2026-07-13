@@ -19,13 +19,14 @@ const ServiceConfig kAbundantGraceServices[] = {
 
 // 671 and 679 are AM-peak City Direct services toward the CBD; per LTA
 // BusRoutes, 679 calls at Thanggam Stn Exit B and 671 at Fernvale
-// Primary School (not the other way around).
+// Primary School (not the other way around). 390/540 = 06:30/09:00,
+// mirroring config.yaml's peak_start/peak_end for these two services.
 const ServiceConfig kThanggamServices[] = {
-    {"679", "Suntec", true},
+    {"679", "Suntec", true, 390, 540},
 };
 
 const ServiceConfig kFernvalePrimaryServices[] = {
-    {"671", "Promenade", true},
+    {"671", "Promenade", true, 390, 540},
 };
 
 }  // namespace

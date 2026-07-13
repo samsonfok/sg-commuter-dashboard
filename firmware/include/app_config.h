@@ -34,6 +34,11 @@ constexpr uint32_t SCHEDULER_TICK_MS = 1000;
 // mode never re-syncs the controller's old-frame plane and uses a
 // different border/VCOM setting. Every Nth render does a full update to
 // restore the panel; renders in between stay flash-free.
+//
+// This is the single tuning knob for that tradeoff (lower = less
+// ghosting, more visible flashing) - not changed as part of the ghosting
+// investigation that flagged this. See docs/ghosting-evaluation.md for
+// the procedure to evaluate ghosting on hardware before retuning it.
 constexpr uint8_t DISPLAY_FULL_REFRESH_EVERY = 10;
 
 constexpr uint32_t WIFI_CONNECT_TIMEOUT_MS = 15000;
@@ -44,6 +49,12 @@ struct ServiceConfig {
   const char *route;
   const char *destination;
   bool peakOnly;
+  // Approximate operating window, minutes since midnight SGT - only
+  // meaningful when peakOnly is true. Mirrors config.yaml's
+  // peak_start/peak_end (not sourced from an official LTA timetable;
+  // verify and adjust if it turns out to differ from the actual service).
+  uint16_t peakStartMin;
+  uint16_t peakEndMin;
 };
 
 struct StopConfig {

@@ -41,6 +41,33 @@ api:
     forecast_area: "Punggol"
     timeout_seconds: 5
 
+# Right panel MRT/LRT rows, in display order. One entry per LTA
+# TrainServiceAlerts line code ("AffectedSegments[].Line"); the four LRT
+# loops are tracked separately, never merged. Add a line (e.g. BPL) by
+# adding an entry here and regenerating the firmware header:
+#   python3 tools/gen_mrt_config.py
+mrt_lines:
+  - code: "SWL"
+    display: "SK LRT (W)"
+  - code: "SEL"
+    display: "SK LRT (E)"
+  - code: "PWL"
+    display: "PG LRT (W)"
+  - code: "PEL"
+    display: "PG LRT (E)"
+  - code: "NEL"
+    display: "NEL"
+  - code: "NSL"
+    display: "NSL"
+  - code: "CCL"
+    display: "CCL"
+  - code: "TEL"
+    display: "TEL"
+  - code: "DTL"
+    display: "DTL"
+  - code: "EWL"
+    display: "EWL"
+
 # Static stop/route metadata paired with live arrival times from LTA
 # DataMall. The arrival API only reports *when* a bus is coming, not
 # stop names or destinations, so that display metadata lives here.
@@ -68,16 +95,26 @@ bus_stops:
         destination: "Serangoon"
   # 671 and 679 are AM-peak City Direct services toward the CBD; per LTA
   # BusRoutes, 679 calls at Thanggam Stn Exit B and 671 at Fernvale
-  # Primary School (not the other way around).
+  # Primary School (not the other way around). peak_start/peak_end are an
+  # approximate operating window (not sourced from an official LTA
+  # timetable - BusArrival only reports live arrivals, not scheduled
+  # service hours) - verify and adjust against the actual service if it
+  # turns out to differ. They exist so the "no arrival" wording can
+  # distinguish "outside the service's hours" from "should be running but
+  # isn't showing an arrival" instead of always showing the same note.
   - code: "67741"
     name: "Thanggam Stn Exit B"
     services:
       - route: "679"
         destination: "Suntec"
         peak_only: true
+        peak_start: "06:30"
+        peak_end: "09:00"
   - code: "67499"
     name: "Fernvale Primary School"
     services:
       - route: "671"
         destination: "Promenade"
         peak_only: true
+        peak_start: "06:30"
+        peak_end: "09:00"

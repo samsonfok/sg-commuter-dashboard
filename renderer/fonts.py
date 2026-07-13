@@ -29,7 +29,7 @@ FONT_STOP_CODE = _font(14)  # "(68031)"
 FONT_BADGE = _font(15)  # route number inside the pill badge
 FONT_DESTINATION = _font(15)
 FONT_ETA = _font(20)  # ARR / NEXT values
-FONT_NO_SERVICE_NOTE = _font(11)  # "(AM Peak Only)"
+FONT_NO_SERVICE_NOTE = _font(11)  # "No Arrivals Reported" (under a destination)
 
 # Left panel: footer
 FONT_FOOTER = _font(12)

@@ -44,7 +44,15 @@ constexpr int DATE_HEIGHT = 28;
 constexpr int SECTION_DIVIDER_GAP = 8;
 constexpr int MRT_HEADER_GAP = 20;
 constexpr int MRT_HEADER_HEIGHT = 34;
-constexpr int MRT_ROW_HEIGHT = 27;
+// Permanently reserved, whether or not an advisory is currently active -
+// left blank when there isn't one, so the row grid below never shifts
+// position as advisories come and go (avoids extra partial-refresh
+// redraw/ghosting risk on the ePaper panel from moving content).
+constexpr int MRT_ADVISORY_HEIGHT = 20;
+// 21 (was 27) since the four LRT loops became separate rows: 10 rows x 21
+// = 210px keeps the weather block where 8 x 27 = 216px had it. Vertical
+// budget caps out around 11 rows before the weather block gets squeezed.
+constexpr int MRT_ROW_HEIGHT = 21;
 constexpr int WEATHER_GAP = 19;
 
 struct Rect {
@@ -81,6 +89,7 @@ struct Layout {
   Rect clock, date;
   int mrtDividerY;
   Rect mrtHeader;
+  Rect mrtAdvisory;
   std::vector<Rect> mrtRows;
   int weatherDividerY;
   Rect weather;

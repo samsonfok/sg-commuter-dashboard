@@ -82,6 +82,16 @@ bool etaFrom(JsonObjectConst rawService, const char *key, char *buf) {
   return true;
 }
 
+// Current SGT minutes-since-midnight, for peak-window comparisons.
+// Self-contained (not reaching into main.cpp's sgtFromEpoch) to keep this
+// module independently testable/portable, same as mrt_service.cpp.
+int currentSgtMinutes() {
+  time_t shifted = time(nullptr) + 8 * 3600;
+  struct tm sgt;
+  gmtime_r(&shifted, &sgt);
+  return sgt.tm_hour * 60 + sgt.tm_min;
+}
+
 JsonObjectConst findByRoute(JsonArrayConst rawServices, const char *route) {
   for (JsonObjectConst raw : rawServices) {
     const char *serviceNo = raw["ServiceNo"];
@@ -140,8 +150,17 @@ bool buildStop(StopBank &bank, const StopConfig &cfg, uint8_t stopIndex) {
       // A real response confirming no upcoming bus for a known peak-only
       // route: this stop has exactly one such route, so the whole stop
       // becomes the "no service" block (same rule as bus_provider.py).
+      // BusArrival can't distinguish "outside operating hours" from
+      // "should be running but isn't showing an arrival" from
+      // "suspended" - it only ever reports "no arrival". We can at least
+      // rule the first case in/out by clock time; the other two remain
+      // indistinguishable, so "No Arrivals Reported" is deliberately
+      // non-committal rather than implying either.
+      int nowMin = currentSgtMinutes();
+      bool inWindow = nowMin >= svcCfg.peakStartMin && nowMin < svcCfg.peakEndMin;
       stop.noService = true;
-      stop.noServiceInfo = {svcCfg.route, "(AM Peak Only)"};
+      stop.noServiceInfo = inWindow ? NoServiceInfo{svcCfg.route, svcCfg.destination, "No Arrivals Reported"}
+                                     : NoServiceInfo{svcCfg.route, nullptr, "Peak Hours Only"};
       stop.services = nullptr;
       stop.serviceCount = 0;
       return true;
