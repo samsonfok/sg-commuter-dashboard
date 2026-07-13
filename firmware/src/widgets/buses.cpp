@@ -4,6 +4,7 @@
 
 #include "dashboard_data.h"
 #include "fonts.h"
+#include "icon_bitmaps.h"
 #include "icons.h"
 
 namespace {
@@ -28,10 +29,10 @@ void renderDash(EPaper &gfx, const Rect &rect) {
 }
 
 void renderTitle(EPaper &gfx, const Rect &rect) {
-  Rect iconRect = {rect.x, rect.y, rect.h, rect.h};
-  vehicleBadge(gfx, iconRect);
+  int iconY = rect.y + (rect.h - ICON_BUS_SIZE) / 2;
+  gfx.drawXBitmap(rect.x, iconY, ICON_BUS_BITMAP, ICON_BUS_SIZE, ICON_BUS_SIZE, TFT_BLACK);
 
-  int textX = iconRect.right() + 12;
+  int textX = rect.x + ICON_BUS_SIZE + 12;
   gfx.setFreeFont(FONT_TITLE);
   gfx.setTextColor(TFT_BLACK);
   gfx.setTextDatum(TL_DATUM);
@@ -86,10 +87,20 @@ void renderNoServiceRow(EPaper &gfx, const Rect &rowRect, const BusColumns &colu
 
   gfx.setTextColor(TFT_BLACK);
   gfx.setTextDatum(ML_DATUM);
-  gfx.setFreeFont(FONT_DESTINATION);
-  gfx.drawString("No Service", rowRect.x + columns.destX, rowCy - 8);
-  gfx.setFreeFont(FONT_NO_SERVICE_NOTE);
-  gfx.drawString(info.note, rowRect.x + columns.destX, rowCy + 9);
+  if (info.destination != nullptr) {
+    // A route that should be running but isn't showing an arrival still
+    // gets its real destination shown, same as a normal service row
+    // would - "No Arrivals Reported" is the only thing that's uncertain.
+    gfx.setFreeFont(FONT_DESTINATION);
+    gfx.drawString(info.destination, rowRect.x + columns.destX, rowCy - 8);
+    gfx.setFreeFont(FONT_NO_SERVICE_NOTE);
+    gfx.drawString(info.status, rowRect.x + columns.destX, rowCy + 9);
+  } else {
+    // Outside the operating window: nothing meaningful to route toward
+    // right now, so "Peak Hours Only" is the whole message.
+    gfx.setFreeFont(FONT_DESTINATION);
+    gfx.drawString(info.status, rowRect.x + columns.destX, rowCy);
+  }
 
   Rect arrRect = {rowRect.x + columns.arrBoundary, rowRect.y, columns.nextBoundary - columns.arrBoundary, rowRect.h};
   Rect nextRect = {rowRect.x + columns.nextBoundary, rowRect.y, rowRect.w - columns.nextBoundary, rowRect.h};

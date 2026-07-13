@@ -18,6 +18,17 @@ MARGIN = 13
 DIVIDER_X = 528
 BORDER_WIDTH = 2
 
+# NEXT BUS / MRT/LRT header icon size - shared so both read as the same
+# visual weight. Must match tools/gen_icons.py's ICONS["bus"/"train"] size
+# and firmware's generated icon_bitmaps.h (both draw the bitmap at native
+# resolution, no runtime scaling on the firmware side).
+HEADER_ICON_SIZE = 28
+
+# MRT advisory banner icon - smaller than the header icons (banner-row
+# icon, not a section header); must match tools/gen_icons.py's size for
+# "warning" and firmware's generated ICON_WARNING_SIZE.
+ADVISORY_ICON_SIZE = 14
+
 # --- Left panel: bus table ---
 TABLE_LEFT = MARGIN
 TABLE_RIGHT = DIVIDER_X - MARGIN
@@ -43,7 +54,13 @@ DATE_HEIGHT = 28
 SECTION_DIVIDER_GAP = 8
 MRT_HEADER_GAP = 20
 MRT_HEADER_HEIGHT = 34
-MRT_ROW_HEIGHT = 27
+# Permanently reserved, whether or not an advisory is currently active -
+# left blank when there isn't one, so the row grid below never shifts
+# position as advisories come and go.
+MRT_ADVISORY_HEIGHT = 20
+# 21 (was 27) since the four LRT loops became separate rows: 10 rows x 21
+# = 210px keeps the weather block where 8 x 27 = 216px had it.
+MRT_ROW_HEIGHT = 21
 WEATHER_GAP = 19
 
 
@@ -95,6 +112,7 @@ class Layout:
     date: Rect
     mrt_divider_y: int
     mrt_header: Rect
+    mrt_advisory: Rect
     mrt_rows: list
     weather_divider_y: int
     weather: Rect
@@ -106,7 +124,9 @@ def _stop_box_height(stop: dict) -> int:
     return len(stop["services"]) * BUS_ROW_HEIGHT
 
 
-def build_layout(stops: list) -> Layout:
+def build_layout(stops: list, mrt_line_count: int = 10) -> Layout:
+    """mrt_line_count defaults to the config.yaml mrt_lines count; callers
+    with live data should pass len(lines)."""
     left_panel = Rect(0, 0, DIVIDER_X, CANVAS_HEIGHT)
     right_panel = Rect(DIVIDER_X, 0, CANVAS_WIDTH - DIVIDER_X, CANVAS_HEIGHT)
     divider = (DIVIDER_X, 0, DIVIDER_X, CANVAS_HEIGHT)
@@ -140,10 +160,10 @@ def build_layout(stops: list) -> Layout:
 
     mrt_divider_y = date.bottom + SECTION_DIVIDER_GAP
     mrt_header = Rect(RIGHT_LEFT, mrt_divider_y + MRT_HEADER_GAP, right_width, MRT_HEADER_HEIGHT)
+    mrt_advisory = Rect(RIGHT_LEFT, mrt_header.bottom, right_width, MRT_ADVISORY_HEIGHT)
 
-    mrt_line_count = 8
     mrt_rows = []
-    row_y = mrt_header.bottom
+    row_y = mrt_advisory.bottom
     for _ in range(mrt_line_count):
         mrt_rows.append(Rect(RIGHT_LEFT, row_y, right_width, MRT_ROW_HEIGHT))
         row_y += MRT_ROW_HEIGHT
@@ -166,6 +186,7 @@ def build_layout(stops: list) -> Layout:
         date=date,
         mrt_divider_y=mrt_divider_y,
         mrt_header=mrt_header,
+        mrt_advisory=mrt_advisory,
         mrt_rows=mrt_rows,
         weather_divider_y=weather_divider_y,
         weather=weather,

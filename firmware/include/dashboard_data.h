@@ -11,7 +11,13 @@ struct BusService {
 
 struct NoServiceInfo {
   const char *route;
-  const char *note;
+  // nullptr outside the operating window (nothing meaningful to route
+  // toward right now, so "status" - "Peak Hours Only" - is the whole
+  // message); the real destination when inside it (a route that should
+  // be running but isn't showing an arrival still gets its destination
+  // shown, same as a normal service row would).
+  const char *destination;
+  const char *status;
 };
 
 struct BusStop {
@@ -23,9 +29,15 @@ struct BusStop {
   uint8_t serviceCount;
 };
 
+enum class MrtLineState : uint8_t { Operational, Disrupted };
+
+// Where a widget's data came from - drives the header tag ("Cached" /
+// "Mock Data"; Live renders no tag).
+enum class MrtDataStatus : uint8_t { Live, Cached, Mock };
+
 struct MrtLine {
-  const char *code;
-  bool operational;
+  const char *code;  // display label (mrt_config_gen.h "display")
+  MrtLineState state;
 };
 
 // Temperatures are strings, not ints, so the "-" no-data convention used
@@ -44,7 +56,8 @@ struct Weather {
 extern const BusStop MOCK_STOPS[];
 extern const uint8_t MOCK_STOPS_COUNT;
 
-extern const MrtLine MOCK_LINES[];
-extern const uint8_t MOCK_LINES_COUNT;
+// MRT/LRT no longer has a mock table here: services/mrt_service derives
+// its all-operational mock rows from the generated config table
+// (mrt_config_gen.h), so the fallback can never drift from the config.
 
 extern const Weather MOCK_WEATHER;

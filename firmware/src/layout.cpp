@@ -1,6 +1,7 @@
 #include "layout.h"
 
 #include "dashboard_data.h"
+#include "mrt_config_gen.h"
 
 namespace {
 
@@ -43,10 +44,10 @@ Layout buildLayout(const BusStop *stops, uint8_t stopCount) {
 
   layout.mrtDividerY = layout.date.bottom() + SECTION_DIVIDER_GAP;
   layout.mrtHeader = {RIGHT_LEFT, layout.mrtDividerY + MRT_HEADER_GAP, rightWidth, MRT_HEADER_HEIGHT};
+  layout.mrtAdvisory = {RIGHT_LEFT, layout.mrtHeader.bottom(), rightWidth, MRT_ADVISORY_HEIGHT};
 
-  constexpr int kMrtLineCount = 8;
-  int rowY = layout.mrtHeader.bottom();
-  for (int i = 0; i < kMrtLineCount; i++) {
+  int rowY = layout.mrtAdvisory.bottom();
+  for (int i = 0; i < MRT_LINE_CONFIGS_COUNT; i++) {
     layout.mrtRows.push_back({RIGHT_LEFT, rowY, rightWidth, MRT_ROW_HEIGHT});
     rowY += MRT_ROW_HEIGHT;
   }

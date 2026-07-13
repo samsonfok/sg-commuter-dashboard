@@ -27,7 +27,7 @@
 #define FONT_BADGE (&FreeSansBold12pt7b)             // route number inside the pill badge
 #define FONT_DESTINATION (&FreeSansBold12pt7b)
 #define FONT_ETA (&FreeSansBold12pt7b)               // ARR / NEXT values
-#define FONT_NO_SERVICE_NOTE (&FreeSans9pt7b)        // "(AM Peak Only)"
+#define FONT_NO_SERVICE_NOTE (&FreeSans9pt7b)        // "No Arrivals Reported" (under a destination)
 
 // Left panel: footer
 #define FONT_FOOTER (&FreeSans9pt7b)

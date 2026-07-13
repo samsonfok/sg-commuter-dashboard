@@ -47,6 +47,12 @@ class Canvas:
     def arc(self, xy, start, end, fill=BLACK, width=1):
         self.draw.arc(xy, start, end, fill=fill, width=width)
 
+    def bitmap(self, xy, image):
+        """Pastes a black/white PIL image (e.g. a loaded icon PNG), treating
+        black pixels as opaque foreground and white as transparent."""
+        mask = image.convert("L").point(lambda p: 255 if p < 128 else 0)
+        self.image.paste(BLACK, (round(xy[0]), round(xy[1])), mask=mask)
+
     def save(self, path):
         # Threshold (not dither) to pure black/white: crisp for text/UI, unlike
         # Floyd-Steinberg dithering which is meant for photographic content.

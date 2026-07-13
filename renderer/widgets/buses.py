@@ -16,8 +16,8 @@ from renderer.fonts import (
     FONT_TABLE_HEADER_SUB,
     FONT_TITLE,
 )
-from renderer.icons import info_icon, pin_icon, vehicle_badge
-from renderer.layout import Rect
+from renderer.icons import bus_icon, info_icon, pin_icon
+from renderer.layout import HEADER_ICON_SIZE, Rect
 
 MOCK_STOPS = [
     {
@@ -41,12 +41,12 @@ MOCK_STOPS = [
     {
         "name": "Thanggam Stn Exit B",
         "code": "67741",
-        "no_service": {"route": "679", "note": "(AM Peak Only)"},
+        "no_service": {"route": "679", "destination": None, "status": "Peak Hours Only"},
     },
     {
         "name": "Fernvale Primary School",
         "code": "67499",
-        "no_service": {"route": "671", "note": "(AM Peak Only)"},
+        "no_service": {"route": "671", "destination": None, "status": "Peak Hours Only"},
     },
 ]
 
@@ -67,10 +67,10 @@ def render(canvas, layout, stops=MOCK_STOPS, now=None, last_updated=None, using_
 
 
 def _render_title(canvas, rect):
-    icon_rect = Rect(rect.x, rect.y, rect.h, rect.h)
-    vehicle_badge(canvas, icon_rect)
+    icon_y = rect.y + (rect.h - HEADER_ICON_SIZE) / 2
+    bus_icon(canvas, rect.x, icon_y, HEADER_ICON_SIZE)
 
-    text_x = icon_rect.right + 12
+    text_x = rect.x + HEADER_ICON_SIZE + 12
     canvas.text((text_x, rect.y + 2), "NEXT BUS", font=FONT_TITLE, bold=True)
     canvas.text((text_x, rect.bottom - 16), "From nearby bus stops", font=FONT_SUBTITLE)
 
@@ -145,8 +145,24 @@ def _render_service_row(canvas, row_rect, columns, service):
 def _render_no_service_row(canvas, row_rect, columns, no_service):
     row_cy = row_rect.y + row_rect.h / 2
     _render_badge(canvas, row_rect.x + columns.route_x, row_cy, no_service["route"])
-    canvas.text((row_rect.x + columns.dest_x, row_cy - 8), "No Service", font=FONT_DESTINATION, anchor="lm", bold=True)
-    canvas.text((row_rect.x + columns.dest_x, row_cy + 9), no_service["note"], font=FONT_NO_SERVICE_NOTE, anchor="lm")
+
+    destination = no_service["destination"]
+    if destination is not None:
+        # Outside-window-with-no-arrival-data case is unreachable here
+        # (that's peak_only=false path or the eta1-is-not-None path
+        # above); a route that should be running but has no reported
+        # arrival still gets its real destination shown, same as a
+        # normal service row would - "No Arrivals Reported" is the only
+        # thing that's uncertain, not where the bus goes.
+        canvas.text((row_rect.x + columns.dest_x, row_cy - 8), destination, font=FONT_DESTINATION, anchor="lm", bold=True)
+        canvas.text((row_rect.x + columns.dest_x, row_cy + 9), no_service["status"], font=FONT_NO_SERVICE_NOTE, anchor="lm")
+    else:
+        # Outside the operating window: nothing meaningful to route
+        # toward right now, so "Peak Hours Only" is the whole message -
+        # no destination, no separate label above it.
+        canvas.text(
+            (row_rect.x + columns.dest_x, row_cy), no_service["status"], font=FONT_DESTINATION, anchor="lm", bold=True
+        )
 
     arr_rect = Rect(row_rect.x + columns.arr_boundary, row_rect.y, columns.next_boundary - columns.arr_boundary, row_rect.h)
     next_rect = Rect(row_rect.x + columns.next_boundary, row_rect.y, row_rect.w - columns.next_boundary, row_rect.h)

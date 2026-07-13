@@ -8,7 +8,7 @@ data for a stop when a later refresh cycle's fetch fails.
 """
 
 import logging
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 from api.exceptions import BusApiError
 from api.lta_client import fetch_bus_arrivals
@@ -17,6 +17,7 @@ from config.loader import load_config
 logger = logging.getLogger(__name__)
 
 NO_ARRIVAL = "-"
+SGT = timezone(timedelta(hours=8))
 
 
 class BusCache:
@@ -97,12 +98,23 @@ def _stop_from_raw(stop_cfg: dict, by_route: dict, have_valid_data: bool) -> dic
             # A real response (fresh or cached, not just an unreachable
             # API) confirming no upcoming bus for a known peak-only route:
             # this stop has exactly one such route, so the whole stop
-            # becomes the existing "no service" block.
-            return {
-                "name": stop_cfg["name"],
-                "code": stop_cfg["code"],
-                "no_service": {"route": svc_cfg["route"], "note": "(AM Peak Only)"},
-            }
+            # becomes the "no service" block. BusArrival can't distinguish
+            # "outside operating hours" from "should be running but isn't
+            # showing an arrival" from "suspended" - it only ever reports
+            # "no arrival". We can at least rule the first case in/out by
+            # clock time; the other two remain indistinguishable, so
+            # "No Arrivals Reported" is deliberately non-committal rather
+            # than implying either. destination is None outside the
+            # window (nothing meaningful to route toward right now, so
+            # "Peak Hours Only" is the whole message) and the real
+            # destination inside it (a route that should be running but
+            # isn't showing an arrival still gets its destination shown,
+            # same as a normal service row would).
+            if _in_peak_window(svc_cfg):
+                no_service = {"route": svc_cfg["route"], "destination": svc_cfg["destination"], "status": "No Arrivals Reported"}
+            else:
+                no_service = {"route": svc_cfg["route"], "destination": None, "status": "Peak Hours Only"}
+            return {"name": stop_cfg["name"], "code": stop_cfg["code"], "no_service": no_service}
 
         services.append(
             {
@@ -114,6 +126,13 @@ def _stop_from_raw(stop_cfg: dict, by_route: dict, have_valid_data: bool) -> dic
         )
 
     return {"name": stop_cfg["name"], "code": stop_cfg["code"], "services": services}
+
+
+def _in_peak_window(svc_cfg: dict) -> bool:
+    start_h, start_m = (int(x) for x in svc_cfg["peak_start"].split(":"))
+    end_h, end_m = (int(x) for x in svc_cfg["peak_end"].split(":"))
+    now = datetime.now(SGT).time()
+    return (start_h, start_m) <= (now.hour, now.minute) < (end_h, end_m)
 
 
 def _eta_from(raw_service: dict, key: str) -> str | None:
